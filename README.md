@@ -86,7 +86,7 @@ Developed against one pad, which advertises as `KS-SC-BLR2C`.
 |---|---|
 | Android app | Connect, start, change speed, stop |
 | Knob | Connect, start, speeds up to 8.0 km/h, stop from 2.0 km/h |
-| Rail mount | Printed, clipped to the rail and holding the knob, as in the photos |
+| Rail mount | Printed and clipped to the rail, good for both walking and running |
 
 The app also contains the text protocol that some other KingSmith pads use. It is covered by unit tests
 only and has never been tried on a pad. The pad accepts one Bluetooth connection at a time as far as
