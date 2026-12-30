@@ -45,9 +45,10 @@ just flash      # build and write to the knob
 
 ### Printed mount for the rail
 
-![The clip and cradle put together, without and with the knob](docs/mount.png)
-
-*Rendered from the print files. The grey disc stands in for the knob.*
+<p align="center">
+  <img src="docs/mount-top.jpg" width="380" alt="The knob in its yellow mount on the pad's rail, showing 0.0 km/h and Hold to start">
+  <img src="docs/mount-side.jpg" width="380" alt="The mount from the side: the clip wraps around the rail and tilts the knob">
+</p>
 
 A clip that snaps onto the pad's rail and holds the knob tilted by 20 degrees. The cradle hooks onto the
 clip and has a 67 mm wide seat for the knob.
@@ -85,6 +86,7 @@ Developed against one pad, which advertises as `KS-SC-BLR2C`.
 |---|---|
 | Android app | Connect, start, change speed, stop |
 | Knob | Connect, start, speeds up to 8.0 km/h, stop from 2.0 km/h |
+| Rail mount | Printed, clipped to the rail and holding the knob, as in the photos |
 
 The app also contains the text protocol that some other KingSmith pads use. It is covered by unit tests
 only and has never been tried on a pad. The pad accepts one Bluetooth connection at a time as far as

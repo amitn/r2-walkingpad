@@ -1,6 +1,6 @@
 # License of the files in this folder
 
-The 3MF models here, and the picture of them in `docs/mount.png`, are licensed under
+The 3MF models here are licensed under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): give credit, no commercial use,
 and share changed versions under the same license.
 
