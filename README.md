@@ -43,6 +43,24 @@ just flash      # build and write to the knob
   the ESP32-S3 is the one that appears as `/dev/ttyACM*`.
 - Flashing replaces the firmware on the knob. Back it up first if you want to return to it.
 
+### Printed mount for the rail
+
+![The clip and cradle put together, without and with the knob](docs/mount.png)
+
+*Rendered from the print files. The grey disc stands in for the knob.*
+
+A clip that snaps onto the pad's rail and holds the knob tilted by 20 degrees. The cradle hooks onto the
+clip and has a 67 mm wide seat for the knob.
+
+| File | What it is |
+|---|---|
+| [`R2-V5-Fit-Test.3mf`](mount/R2-V5-Fit-Test.3mf) | A 5 mm slice of the clip. Print this first to check that it fits your rail |
+| [`R2-V5-ESP-Mount.3mf`](mount/R2-V5-ESP-Mount.3mf) | The full mount: clip and cradle on one plate |
+| [`R2-V5-Rail-Clip.3mf`](mount/R2-V5-Rail-Clip.3mf) | The clip alone |
+
+Adapted from a [phone holder by Rego](https://www.nexprint.com/en/models/G6820949), and licensed
+[CC BY-NC-SA 4.0](mount/LICENSE.md): no commercial use.
+
 ## The Android app
 
 <p align="center">
@@ -91,6 +109,8 @@ Speeds are tenths of km/h. The details are in
 - Protocol knowledge from [ph4-walkingpad](https://github.com/ph4r05/ph4-walkingpad) and
   [qdomyos-zwift](https://github.com/cagnulein/qdomyos-zwift).
 - Board drivers from [knobcaster](https://github.com/amitn/knobcaster).
+- The rail mount is adapted from a [phone holder by Rego](https://www.nexprint.com/en/models/G6820949)
+  ([CC BY-NC-SA 4.0](mount/LICENSE.md)).
 - The walking figure in the app icon is from Google's Material Icons (Apache 2.0). The knob's digits are
   Lato Bold ([SIL Open Font License](firmware/components/ui/fonts/LICENSE-Lato.txt)).
 
