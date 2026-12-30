@@ -1,0 +1,97 @@
+# R2 WalkingPad controller
+
+Control a KingSmith WalkingPad R2 treadmill over Bluetooth, from an **Android app** or from a
+**desk knob** built on an ESP32-S3 with a round touchscreen. Both talk to the pad directly: no
+account, no cloud, no pairing code.
+
+<p align="center">
+  <a href="docs/knob.mp4"><img src="docs/knob.gif" width="400" alt="The knob connecting to the pad, setting a speed, starting, speeding up to 8 km/h and stopping"></a>
+</p>
+<p align="center"><em>Frames captured from the knob's own screen while it controlled a real pad
+(<a href="docs/knob.mp4">video</a>). Parts are sped up, and the stop is a separate take.</em></p>
+
+> [!WARNING]
+> This is an unofficial hobby project that moves a treadmill. Keep the pad's own remote within reach.
+> If the Bluetooth link drops, neither the app nor the knob can stop the belt.
+
+## The knob
+
+![Ready to start, running at 5.0 km/h, and stopping](docs/knob-screens.png)
+
+Runs on the [Waveshare ESP32-S3-Knob-Touch-LCD-1.8](https://www.waveshare.com/wiki/ESP32-S3-Knob-Touch-LCD-1.8).
+
+| Action | What it does |
+|---|---|
+| Turn | Changes the speed by 0.1 km/h per click |
+| Press, or touch STOP | Stops at once |
+| Hold for about a second | Starts the belt, at the speed shown |
+| Tap the speed under the big number | Presets: 2, 3, 4, 5, 6, 8, 10, 12 km/h |
+| Tap the pad's name while the belt stands still | Disconnects, so the phone app can connect |
+
+It reconnects to your pad by itself. After 5 idle minutes the screen turns off and the pad is released.
+
+Building needs [`uv`](https://docs.astral.sh/uv/) and [`just`](https://github.com/casey/just):
+
+```bash
+cd firmware
+just setup      # once: creates the venv and fetches the ESP32 toolchain
+just test       # protocol and control logic, on your computer
+just flash      # build and write to the knob
+```
+
+- The board has two chips behind one USB-C port. If only `/dev/ttyUSB*` shows up, turn the plug over:
+  the ESP32-S3 is the one that appears as `/dev/ttyACM*`.
+- Flashing replaces the firmware on the knob. Back it up first if you want to return to it.
+
+## The Android app
+
+<p align="center">
+  <img src="docs/android-controls.png" width="560" alt="The app's main controls in the light and dark themes">
+</p>
+<p align="center"><em>Rendered from the app's own screen code, with sample readings.</em></p>
+
+Kotlin and Jetpack Compose, for Android 8.0 and later. It shows speed, time, distance and steps, sets
+the speed in small steps or by preset, and has a log you can copy if something goes wrong.
+
+With JDK 21 and the Android SDK installed:
+
+```bash
+./gradlew testDebugUnitTest assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
+```
+
+## What has been tried
+
+Developed against one pad, which advertises as `KS-SC-BLR2C`.
+
+| | Confirmed on that pad |
+|---|---|
+| Android app | Connect, start, change speed, stop |
+| Knob | Connect, start, speeds up to 8.0 km/h, stop from 2.0 km/h |
+
+The app also contains the text protocol that some other KingSmith pads use. It is covered by unit tests
+only and has never been tried on a pad. The pad accepts one Bluetooth connection at a time as far as
+we know, so disconnect one controller before using the other.
+
+## Protocol
+
+The pad has service `fe00`, with notifications on `fe01` and commands on `fe02`.
+
+| Message | Bytes |
+|---|---|
+| Command | `f7 a2 <cmd> <value> <sum> fd` |
+| Status reply | `f8 a2 <belt> <speed> <mode> <time:3> <distance:3> <steps:3> ...` |
+| Pushed changes | `f8 b2 <length> <key> <value> ... <sum> fd` |
+
+Speeds are tenths of km/h. The details are in
+[`ClassicProtocol.kt`](app/src/main/java/dev/amitn/walkingpad/protocol/ClassicProtocol.kt) and
+[`pad_proto.h`](firmware/components/pad/include/pad_proto.h).
+
+## Credits
+
+- Protocol knowledge from [ph4-walkingpad](https://github.com/ph4r05/ph4-walkingpad) and
+  [qdomyos-zwift](https://github.com/cagnulein/qdomyos-zwift).
+- Board drivers from [knobcaster](https://github.com/amitn/knobcaster).
+- The walking figure in the app icon is from Google's Material Icons (Apache 2.0). The knob's digits are
+  Lato Bold ([SIL Open Font License](firmware/components/ui/fonts/LICENSE-Lato.txt)).
+
+Not affiliated with KingSmith or WalkingPad.
