@@ -1,0 +1,18 @@
+[project]
+name = "walkingpad-knob"
+version = "0.1.0"
+description = "Build tooling for the WalkingPad knob firmware (PlatformIO driven via uv)."
+requires-python = ">=3.10"
+dependencies = [
+    "platformio>=6.1.16",
+    # PlatformIO's espressif32 7.x installs some tools with `python -m pip`, so pip must be in the venv.
+    "pip>=24",
+    # For `just shot` (serial framebuffer -> PNG).
+    "pyserial>=3.5",
+    "numpy>=1.26",
+    "pillow>=10",
+]
+
+[tool.uv]
+managed = true
+package = false

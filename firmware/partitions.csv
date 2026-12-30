@@ -1,0 +1,8 @@
+# The same table ESPHome puts on this 16 MB board. Keeping it means that flashing this firmware leaves
+# ESPHome's saved settings (nvs) in place, so going back needs no new setup.
+# Name,   Type, SubType, Offset,   Size
+otadata,  data, ota,     0x9000,   0x2000,
+phy_init, data, phy,     0xb000,   0x1000,
+app0,     app,  ota_0,   0x10000,  0x7c0000,
+app1,     app,  ota_1,   0x7d0000, 0x7c0000,
+nvs,      data, nvs,     0xf90000, 0x70000,

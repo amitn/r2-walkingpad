@@ -1,0 +1,6 @@
+dependencies:
+  idf: ">=5.1"
+  lvgl/lvgl: "^9.2.0"
+  espressif/esp_lvgl_port: "^2.3.0"
+  espressif/esp_lcd_sh8601: "^1.0.0"        # this board's panel is an SH8601, not the ST77916 in the wiki
+  espressif/esp_lcd_touch_cst816s: "^1.0.0"

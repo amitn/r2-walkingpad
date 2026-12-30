@@ -1,0 +1,57 @@
+# WalkingPad knob firmware. Same workflow as knobcaster: PlatformIO runs inside a uv-managed venv.
+# Run `just setup` once, then `just flash`.
+
+set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
+
+PORT := "/dev/ttyACM0"
+
+default:
+    @just --list
+
+# Create the uv venv (.venv) with the pinned PlatformIO, and fetch the ESP32 toolchain.
+setup:
+    uv sync
+    uv run pio pkg install -e knob
+    @echo "Toolchain ready."
+
+# Show tool versions and the serial ports found.
+doctor:
+    uv run python --version
+    uv run pio --version
+    uv run pio device list
+
+# Compile the firmware.
+build:
+    uv run pio run
+
+# Build and write it to the knob (USB-C plugged in so that ttyACM shows up).
+flash:
+    uv run pio run -t upload --upload-port {{PORT}}
+
+# Build, write it to the knob, then show the log.
+dev: flash monitor
+
+# Serial log.
+monitor:
+    uv run pio device monitor -p {{PORT}}
+
+# Tests of the protocol and the control logic, on this computer.
+test:
+    uv run pio test -e native
+
+# Save what the knob is showing to a PNG (close the monitor first).
+shot out="screen.png":
+    uv run python scripts/fbdump.py {{out}} {{PORT}}
+
+# Remove the build output.
+clean:
+    uv run pio run -t clean
+
+# Remove the build output and the venv.
+distclean: clean
+    rm -rf .pio .venv
+
+# Needed after a change to sdkconfig.defaults.
+reconfigure:
+    rm -f sdkconfig.knob
+    uv run pio run -t fullclean
