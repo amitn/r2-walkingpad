@@ -35,6 +35,12 @@ dev: flash monitor
 monitor:
     uv run pio device monitor -p {{PORT}}
 
+# Turn the USB-C plug over first, so that ttyUSB shows up. This replaces the factory's Bluetooth speaker
+# firmware; the README says how to restore it.
+# Make the board's second chip sleep for good, to save the battery (see the README).
+flash-second-chip port="/dev/ttyUSB0":
+    uv run pio run -d second-chip -t upload --upload-port {{port}}
+
 # Tests of the protocol and the control logic, on this computer.
 test:
     uv run pio test -e native

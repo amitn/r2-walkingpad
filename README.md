@@ -48,7 +48,28 @@ just flash      # build and write to the knob
 
 - The board has two chips behind one USB-C port. If only `/dev/ttyUSB*` shows up, turn the plug over:
   the ESP32-S3 is the one that appears as `/dev/ttyACM*`.
+- If neither shows up, the knob may be in deep sleep: touch it to wake it. It does not sleep while a cable is in.
 - Flashing replaces the firmware on the knob. Back it up first if you want to return to it.
+
+#### The second chip
+
+The board also has an ESP32-U4WDH for Bluetooth audio, which the knob does not use. With the factory firmware it
+is [reported to draw about 50 mA](https://github.com/svwhisper/lyngdorf-secondary-sleep) all the time. The main
+chip has no line to its power or reset, only a serial line, and that helps only if the firmware on the other end
+listens for a command to sleep. There is no sign that the factory's does. The simplest fix is a firmware that
+does nothing but sleep. To install it, turn the USB-C plug over so that `/dev/ttyUSB*` shows up, and run:
+
+```bash
+just flash-second-chip
+```
+
+This replaces its factory firmware, a Bluetooth speaker. To get that back, take `ESP32-KNOB_ESP32_0.bin` from
+[Waveshare's archive](https://files.waveshare.com/wiki/ESP32-S3-Knob-Touch-LCD-1.8/ESP32-S3-Knob-Touch-LCD-1.8-BIN.zip)
+and write it with the plug the same way round:
+
+```bash
+uv run pio pkg exec -p tool-esptoolpy -- esptool.py --chip esp32 --port /dev/ttyUSB0 write_flash 0x0 ESP32-KNOB_ESP32_0.bin
+```
 
 ### Printed mount for the rail
 
@@ -118,6 +139,7 @@ Speeds are tenths of km/h. The details are in
 - Protocol knowledge from [ph4-walkingpad](https://github.com/ph4r05/ph4-walkingpad) and
   [qdomyos-zwift](https://github.com/cagnulein/qdomyos-zwift).
 - Board drivers from [knobcaster](https://github.com/amitn/knobcaster).
+- The idea of putting the second chip to sleep from [lyngdorf-secondary-sleep](https://github.com/svwhisper/lyngdorf-secondary-sleep) (MIT).
 - Battery voltage curve measured on this board by [desk-knob](https://github.com/TimeLincoln/desk-knob) (MIT).
 - The rail mount is adapted from a [phone holder by Rego](https://www.nexprint.com/en/models/G6820949)
   ([CC BY-NC-SA 4.0](mount/LICENSE.md)).
