@@ -21,5 +21,8 @@ void haptics_click_from_isr(BaseType_t *hp_woken);
 // Play a specific DRV2605 ROM effect (1..123) once — for on-device tuning.
 void haptics_play_effect(uint8_t effect);
 
+// Low power until the next restart, for deep sleep.
+void haptics_standby(void);
+
 // Set which DRV2605 effect haptics_click()/the detent uses (1..123).
 void haptics_set_click_effect(uint8_t effect);

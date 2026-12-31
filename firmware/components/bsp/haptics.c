@@ -20,6 +20,7 @@ static const char *TAG = "haptics";
 #define DRV_REG_FEEDBACK  0x1A
 
 #define DRV_MODE_INTTRIG  0x00   // internal trigger, out of standby
+#define DRV_MODE_STANDBY  0x40
 #define DRV_LIBRARY_ERM_A 0x01   // ERM waveform library A
 #define DRV_EFFECT_CLICK  24     // waveform 24 = "Sharp Tick 1 - 100%" (tuned on-device)
 
@@ -95,6 +96,11 @@ void haptics_play_effect(uint8_t effect)
 {
     if (!s_q || effect < 1 || effect > 123) return;   // DRV2605 ROM: effects 1..123
     xQueueSend(s_q, &effect, 0);
+}
+
+void haptics_standby(void)
+{
+    if (s_q) drv_write(DRV_REG_MODE, DRV_MODE_STANDBY);
 }
 
 void haptics_set_click_effect(uint8_t effect)

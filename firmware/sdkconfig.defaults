@@ -38,6 +38,10 @@ CONFIG_BT_NIMBLE_LOG_LEVEL_WARNING=y
 CONFIG_ESP_TASK_WDT_INIT=y
 CONFIG_ESP_TASK_WDT_PANIC=y
 
+# Waking from deep sleep is a restart; skipping the checksum of the whole image makes it quicker.
+# With OTA: an update must be followed by a normal restart, never by deep sleep.
+CONFIG_BOOTLOADER_SKIP_VALIDATE_IN_DEEP_SLEEP=y
+
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
 
 # LVGL

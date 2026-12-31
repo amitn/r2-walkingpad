@@ -14,6 +14,7 @@
 
 #include "knob.h"      // debug input injection
 #include "haptics.h"   // on-device haptics effect tuning
+#include "power.h"     // deep sleep test
 
 #define FB_W 360
 #define FB_H 360
@@ -99,7 +100,7 @@ static void dump_now(bool rle)
 }
 
 // Serial debug console: 'S' screenshot; 'R' the same, compressed; +/- knob; p/l short press / hold;
-// haptics tuning: h/g next/prev DRV2605 effect (+play), f replay, c adopt as detent.
+// z deep sleep for up to 20 s, also with the cable in; haptics tuning: h/g next/prev DRV2605 effect (+play), f replay, c adopt as detent.
 static void fbdump_task(void *arg)
 {
     static const char *TAG = "fbdbg";
@@ -114,6 +115,7 @@ static void fbdump_task(void *arg)
         case '-': case '_': knob_inject_delta(-1);   break;
         case 'p': case 'P': knob_inject_press(100);   break;
         case 'l': case 'L': knob_inject_press(1200);  break;
+        case 'z': power_request_test(20);             break;
         case 'h': effect = (effect % 123) + 1;       goto play;
         case 'g': effect = (effect + 121) % 123 + 1; goto play;
         case 'f': play: haptics_play_effect((uint8_t)effect);

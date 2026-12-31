@@ -8,6 +8,7 @@
 
 #include "esp_log.h"
 #include "esp_lvgl_port.h"
+#include "esp_system.h"
 #include "esp_task_wdt.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -23,6 +24,7 @@
 #include "knob.h"
 #include "pad_ble.h"
 #include "pad_ctl.h"
+#include "power.h"
 #include "ui.h"
 
 static const char *TAG = "app";
@@ -31,6 +33,9 @@ static const char *TAG = "app";
 #define HOLD_MS         800             // same as the on-screen button, see ui.c
 #define SCREEN_MS       50
 #define SLEEP_MS        (5 * 60 * 1000) // idle time until the screen goes dark and the pad is released
+#define SLEEP_LOST_MS   (30 * 60 * 1000) // the same if the link dropped while the belt was moving
+#define DEEP_SLEEP_MS   1000            // from dark to deep sleep, so that the link can close
+#define WAKE_MS         500             // after deep sleep: input this early is what woke it
 #define TARGET_SAVE_MS  3000
 #define BATTERY_MS      1000
 #define RESCAN_MS       2000
@@ -64,6 +69,8 @@ static int         s_saved_target;
 static int64_t     s_target_changed_at;
 static battery_level_t s_battery;
 static int64_t     s_active_at;             // last input, or the belt moving
+static int64_t     s_dark_at;               // when the screen went dark
+static const char *s_woke_by;               // what ended the deep sleep, NULL after a normal start
 
 static int64_t now_ms(void) { return esp_timer_get_time() / 1000 + 1; }     // never 0
 
@@ -355,12 +362,51 @@ static void draw(int hold_pct, int64_t now)
     lvgl_port_unlock();
 }
 
+// ---- sleep ----
+
+static void go_dark(int64_t now)
+{
+    release();
+    display_sleep();
+    s_dark_at = now;
+}
+
+// The input that ends the deep sleep does nothing else, like the one that lights a dark screen. The
+// button may still be down when the restart is over.
+static bool waking(int64_t now)
+{
+    static bool done;
+    static int64_t began;
+    if (!s_woke_by || done) return false;
+    if (!began) began = now;
+    done = now - began >= WAKE_MS && knob_held_ms() == 0;
+    return !done;
+}
+
+// Only on the battery: with a cable in there is nothing to save, and the USB port would vanish.
+static void deep_sleep_if_due(int64_t now)
+{
+    static int test_s;
+    int asked = power_take_test();
+    if (asked && !pad_ctl_active(&s_ctl) && !s_ctl.lost_moving) {
+        test_s = asked;
+        if (!display_is_asleep()) go_dark(now);
+    }
+    if (!display_is_asleep()) { test_s = 0; return; }
+    if (now - s_dark_at < DEEP_SLEEP_MS || (!test_s && s_battery.percent < 0)) return;
+    pad_ble_stop();
+    power_deep_sleep(test_s);
+    ESP_LOGE(TAG, "nothing could wake it, restarting instead");
+    esp_restart();
+}
+
 // ---- main loop ----
 
 static void app_task(void *arg)
 {
     int64_t draw_at = 0;
     s_active_at = now_ms();
+    if (s_woke_by) ESP_LOGI(TAG, "woken by %s", s_woke_by);
     ESP_ERROR_CHECK(esp_task_wdt_add(NULL));
 
     for (;;) {
@@ -371,6 +417,11 @@ static void app_task(void *arg)
 
         int  delta = knob_take_delta();
         bool pressed = knob_take_pressed();
+        if (waking(now)) {
+            delta = 0;
+            pressed = false;
+            if (got && msg.kind == MSG_UI) got = false;
+        }
         bool input = delta != 0 || pressed || (got && msg.kind == MSG_UI) || knob_held_ms() > 0;
         bool asleep = display_is_asleep();
         if (asleep && input) {
@@ -392,10 +443,8 @@ static void app_task(void *arg)
         save_target(now);
 
         if (input || pad_ctl_active(&s_ctl)) s_active_at = now;
-        if (!asleep && now - s_active_at >= SLEEP_MS) {
-            release();
-            display_sleep();
-        }
+        if (!asleep && now - s_active_at >= (s_ctl.lost_moving ? SLEEP_LOST_MS : SLEEP_MS)) go_dark(now);
+        deep_sleep_if_due(now);
         // For scripts/record.py: known, belt, speed, target.
         fbdump_set_state((uint32_t)s_ctl.have_status << 24 | (uint32_t)s_ctl.st.belt << 16 |
                          (uint32_t)s_ctl.st.speed << 8 | (uint32_t)s_ctl.target);
@@ -409,6 +458,7 @@ static void app_task(void *arg)
 
 void app_main(void)
 {
+    s_woke_by = power_start();
     s_q = xQueueCreate(32, sizeof(msg_t));
     load_settings();
 

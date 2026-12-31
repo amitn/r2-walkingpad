@@ -241,3 +241,10 @@ void pad_ble_init(pad_ble_cb_t cb)
     ble_hs_cfg.reset_cb = on_reset;
     nimble_port_freertos_init(host_task);
 }
+
+void pad_ble_stop(void)
+{
+    int rc = nimble_port_stop();        // also closes a link that is still open
+    if (rc != 0) { ESP_LOGW(TAG, "Bluetooth did not stop (%d)", rc); return; }
+    nimble_port_deinit();
+}

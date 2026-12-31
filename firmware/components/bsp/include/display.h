@@ -24,6 +24,10 @@ void display_sleep(void);
 void display_wake(void);
 bool display_is_asleep(void);
 
+// For deep sleep: stops LVGL for good and puts the panel in its own sleep mode. Only a restart
+// brings the screen back.
+void display_power_down(void);
+
 // Bring up the CST816 capacitive touch (I2C) and register it with LVGL as a
 // pointer input device on `disp`. Call after display_init(). Returns false on
 // failure (the UI still works without touch).

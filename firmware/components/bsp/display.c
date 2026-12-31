@@ -18,6 +18,7 @@
 static const char *TAG = "display";
 
 static esp_lcd_panel_handle_t s_panel;    // captured in display_init() for sleep/wake
+static esp_lcd_panel_io_handle_t s_io;
 static volatile bool          s_asleep;   // false at boot (panel is on)
 
 static const sh8601_lcd_init_cmd_t lcd_init_cmds[] = {
@@ -245,6 +246,14 @@ void display_wake(void)
 
 bool display_is_asleep(void) { return s_asleep; }
 
+void display_power_down(void)
+{
+    display_sleep();
+    lvgl_port_lock(0);      // never given back: nothing may draw or read the touch chip from here on
+    esp_lcd_panel_io_tx_param(s_io, 0x02 << 24 | 0x10 << 8, NULL, 0);     // SLPIN, as a QSPI write
+    vTaskDelay(pdMS_TO_TICKS(5));
+}
+
 lv_display_t *display_init(void)
 {
     ESP_LOGI(TAG, "init SH8601 QSPI panel (%dx%d)", BOARD_LCD_H_RES, BOARD_LCD_V_RES);
@@ -278,6 +287,7 @@ lv_display_t *display_init(void)
     };
     esp_lcd_panel_handle_t panel = NULL;
     ESP_ERROR_CHECK(esp_lcd_new_panel_sh8601(io, &panel_cfg, &panel));
+    s_io = io;
     s_panel = panel;   // keep for display_sleep()/display_wake()
     ESP_ERROR_CHECK(esp_lcd_panel_reset(panel));
     ESP_ERROR_CHECK(esp_lcd_panel_init(panel));

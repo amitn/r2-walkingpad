@@ -28,7 +28,10 @@ Runs on the [Waveshare ESP32-S3-Knob-Touch-LCD-1.8](https://www.waveshare.com/wi
 | Tap the speed under the big number | Presets: 2, 3, 4, 5, 6, 8, 10, 12 km/h |
 | Tap the pad's name while the belt stands still | Disconnects, so the phone app can connect |
 
-It reconnects to your pad by itself. After 5 idle minutes the screen turns off and the pad is released.
+It reconnects to your pad by itself. After 5 idle minutes the screen turns off and the pad is released. On
+battery the knob then goes into deep sleep. Touch it, turn it or press it to wake it: that restarts it, and it
+connects again. The touch, turn or press that wakes it does nothing else. It stays awake while the belt moves, and
+for up to 30 minutes if the connection drops while the belt is moving.
 
 The bottom of the screen shows the battery level, in red from 15% down. It is estimated from the voltage, so
 take it as a rough guide. On USB power there is a bolt instead, because the board cannot measure the battery

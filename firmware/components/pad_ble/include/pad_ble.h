@@ -34,4 +34,5 @@ bool pad_ble_scan(void);                        // runs until connect or stop; r
 void pad_ble_scan_stop(void);
 bool pad_ble_connect(const pad_addr_t *addr);   // answered by PAD_BLE_UP or PAD_BLE_DOWN if true
 void pad_ble_disconnect(void);                  // answered by PAD_BLE_DOWN if there was a link
+void pad_ble_stop(void);                        // turns Bluetooth off until the next restart
 bool pad_ble_write(const uint8_t *data, size_t len);
