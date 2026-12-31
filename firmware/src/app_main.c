@@ -15,6 +15,8 @@
 #include "freertos/task.h"
 #include "nvs_flash.h"
 
+#include "battery.h"
+#include "battery_level.h"
 #include "display.h"
 #include "fbdump.h"
 #include "haptics.h"
@@ -30,6 +32,7 @@ static const char *TAG = "app";
 #define SCREEN_MS       50
 #define SLEEP_MS        (5 * 60 * 1000) // idle time until the screen goes dark and the pad is released
 #define TARGET_SAVE_MS  3000
+#define BATTERY_MS      1000
 #define RESCAN_MS       2000
 #define NO_NAME         "WalkingPad"    // shown until the pad has told its name
 #define NAME_WAIT_MS    3000            // the name comes in a separate advert, usually right after
@@ -59,6 +62,7 @@ static int         s_found_n, s_found_sel;
 static int64_t     s_rescan_at, s_search_at;
 static int         s_saved_target;
 static int64_t     s_target_changed_at;
+static battery_level_t s_battery;
 static int64_t     s_active_at;             // last input, or the belt moving
 
 static int64_t now_ms(void) { return esp_timer_get_time() / 1000 + 1; }     // never 0
@@ -306,6 +310,17 @@ static void write_to_pad(int64_t now)
     if (!pad_ble_write(f, sizeof(f))) pad_ctl_tx_failed(&s_ctl, now);
 }
 
+static void read_battery(int64_t now)
+{
+    static int64_t read_at;
+    if (now < read_at) return;
+    read_at = now + BATTERY_MS;
+    int mv = battery_read_mv();
+    if (!battery_level_update(&s_battery, mv)) return;
+    if (s_battery.cable) ESP_LOGI(TAG, "on USB power (%d mV)", mv);
+    else                 ESP_LOGI(TAG, "battery %d%% (%d mV)", s_battery.percent, mv);
+}
+
 static void draw(int hold_pct, int64_t now)
 {
     static ui_model_t m;
@@ -331,6 +346,7 @@ static void draw(int hold_pct, int64_t now)
     }
     m.lost_moving = s_ctl.lost_moving;
     m.stop_waiting = pad_ctl_stop_waiting(&s_ctl, now);
+    m.battery = s_battery.cable ? UI_BATTERY_CABLE : s_battery.percent >= 0 ? s_battery.percent : UI_BATTERY_UNKNOWN;
     m.hold_pct = hold_pct;
 
     // If LVGL is busy drawing, skip this one; the next is 50 ms away.
@@ -385,6 +401,7 @@ static void app_task(void *arg)
                          (uint32_t)s_ctl.st.speed << 8 | (uint32_t)s_ctl.target);
         if (now >= draw_at) {
             draw_at = now + SCREEN_MS;
+            read_battery(now);
             draw(hold, now);
         }
     }
@@ -399,6 +416,8 @@ void app_main(void)
     touch_init(disp);
     haptics_start();
     knob_init();
+    battery_init();
+    battery_level_init(&s_battery);
     lvgl_port_lock(0);
     ui_init(on_ui);
     lvgl_port_unlock();

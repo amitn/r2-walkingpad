@@ -8,6 +8,7 @@
 
 #define SPEED_MAX   120
 #define HOLD_MS     800         // same as the knob, see app_main.c
+#define BATTERY_LOW 15
 #define PRESETS_MS  8000        // the preset page closes by itself
 
 #define COL_LIME    0xB9F227    // the app icon's colours
@@ -26,7 +27,7 @@ static ui_event_cb_t s_cb;
 static lv_font_t    *s_big;
 
 static lv_obj_t *s_ring, *s_mark;                       // actual speed, and the target as a dot
-static lv_obj_t *s_name;
+static lv_obj_t *s_name, *s_battery;
 static lv_obj_t *s_main;                                // everything below exists only when connected
 static lv_obj_t *s_speed, *s_unit, *s_target, *s_target_lbl;
 static lv_obj_t *s_stat_val[3];
@@ -281,10 +282,26 @@ void ui_init(ui_event_cb_t cb)
     lv_obj_set_ext_click_area(s_name, 16);
     lv_obj_add_event_cb(s_name, name_cb, LV_EVENT_CLICKED, NULL);
 
+    s_battery = label(scr, &lv_font_montserrat_14, COL_DIM, 0);
+
     build_presets(scr);
 }
 
 // ---- rendering ----
+
+static void render_battery(const ui_model_t *m)
+{
+    static const char *const icons[] = { LV_SYMBOL_BATTERY_EMPTY, LV_SYMBOL_BATTERY_1, LV_SYMBOL_BATTERY_2,
+                                         LV_SYMBOL_BATTERY_3, LV_SYMBOL_BATTERY_FULL };
+    char t[16] = "";
+    if (m->battery == UI_BATTERY_CABLE) snprintf(t, sizeof(t), LV_SYMBOL_CHARGE);
+    else if (m->battery >= 0)           snprintf(t, sizeof(t), "%s %d%%", icons[(m->battery + 12) / 25], m->battery);
+    set_text(s_battery, t);
+    bool low = m->battery >= 0 && m->battery <= BATTERY_LOW;
+    lv_obj_set_style_text_color(s_battery, col(low ? COL_RED : COL_DIM), 0);
+    // In the gap of the speed ring. The other pages have a full ring, so there it sits inside it.
+    lv_obj_align(s_battery, LV_ALIGN_CENTER, 0, m->screen == UI_CONNECTED ? 167 : 153);
+}
 
 static void render_main(const ui_model_t *m)
 {
@@ -375,6 +392,7 @@ void ui_render(const ui_model_t *m)
     set_text(s_name, on ? m->name : m->screen == UI_OFF ? LV_SYMBOL_BLUETOOTH "  connect" : LV_SYMBOL_BLUETOOTH);
     lv_obj_set_style_text_color(s_name, col(on ? COL_DIM : COL_LIME), 0);
 
+    render_battery(m);
     if (on) render_main(m);
     else    render_wait(m);
 }

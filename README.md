@@ -30,6 +30,10 @@ Runs on the [Waveshare ESP32-S3-Knob-Touch-LCD-1.8](https://www.waveshare.com/wi
 
 It reconnects to your pad by itself. After 5 idle minutes the screen turns off and the pad is released.
 
+The bottom of the screen shows the battery level, in red from 15% down. It is estimated from the voltage, so
+take it as a rough guide. On USB power there is a bolt instead, because the board cannot measure the battery
+while a cable is in.
+
 Building needs [`uv`](https://docs.astral.sh/uv/) and [`just`](https://github.com/casey/just):
 
 ```bash
@@ -111,6 +115,7 @@ Speeds are tenths of km/h. The details are in
 - Protocol knowledge from [ph4-walkingpad](https://github.com/ph4r05/ph4-walkingpad) and
   [qdomyos-zwift](https://github.com/cagnulein/qdomyos-zwift).
 - Board drivers from [knobcaster](https://github.com/amitn/knobcaster).
+- Battery voltage curve measured on this board by [desk-knob](https://github.com/TimeLincoln/desk-knob) (MIT).
 - The rail mount is adapted from a [phone holder by Rego](https://www.nexprint.com/en/models/G6820949)
   ([CC BY-NC-SA 4.0](mount/LICENSE.md)).
 - The walking figure in the app icon is from Google's Material Icons (Apache 2.0). The knob's digits are

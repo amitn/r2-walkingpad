@@ -7,6 +7,9 @@
 
 #define UI_MAX_PADS 4
 
+#define UI_BATTERY_UNKNOWN  (-1)    // shows nothing
+#define UI_BATTERY_CABLE    (-2)    // running from USB
+
 typedef enum {
     UI_EV_STOP,         // the Stop button was touched
     UI_EV_START,        // the Start button was held
@@ -36,6 +39,7 @@ typedef struct {
     int         time_s, distance_m, steps;
     bool        lost_moving;            // the link dropped while the belt was moving
     bool        stop_waiting;           // a Stop will be sent when the link returns
+    int         battery;                // percent, or one of UI_BATTERY_*
     int         hold_pct;               // how far the knob has been held towards Start, 0..100
 } ui_model_t;
 
