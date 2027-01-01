@@ -37,6 +37,13 @@ The bottom of the screen shows the battery level, in red from 15% down. It is es
 take it as a rough guide. On USB power there is a bolt instead, because the board cannot measure the battery
 while a cable is in.
 
+To install it without building, take `walkingpad-knob-….bin` from the
+[latest release](https://github.com/amitn/r2-walkingpad/releases/latest), plug the knob in and run:
+
+```bash
+uvx esptool --chip esp32s3 --port /dev/ttyACM0 write-flash 0x0 walkingpad-knob-v0.2.0.bin
+```
+
 Building needs [`uv`](https://docs.astral.sh/uv/) and [`just`](https://github.com/casey/just):
 
 ```bash
@@ -100,7 +107,8 @@ Adapted from a [phone holder by Rego](https://www.nexprint.com/en/models/G682094
 Kotlin and Jetpack Compose, for Android 8.0 and later. It shows speed, time, distance and steps, sets
 the speed in small steps or by preset, and has a log you can copy if something goes wrong.
 
-With JDK 21 and the Android SDK installed:
+Get the APK from the [latest release](https://github.com/amitn/r2-walkingpad/releases/latest) and open it on the
+phone. Or build it, with JDK 21 and the Android SDK installed:
 
 ```bash
 ./gradlew testDebugUnitTest assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
@@ -145,5 +153,10 @@ Speeds are tenths of km/h. The details are in
   ([CC BY-NC-SA 4.0](mount/LICENSE.md)).
 - The walking figure in the app icon is from Google's Material Icons (Apache 2.0). The knob's digits are
   Lato Bold ([SIL Open Font License](firmware/components/ui/fonts/LICENSE-Lato.txt)).
+
+## License
+
+[MIT](LICENSE), except for the [printed mount](mount/LICENSE.md) (CC BY-NC-SA 4.0, no commercial use) and the
+[code by others](licenses/README.md), which keeps its own license.
 
 Not affiliated with KingSmith or WalkingPad.
